@@ -1,0 +1,87 @@
+<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Twiggy Genie</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#fdfbf8;--side:#f9f2ea;--card:#fff;--ink:#35251e;--mute:#7d726b;--line:#ebe4dc;--hot:#d95411;--soft:#fdeddd;--leaf:#4f7351}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.6 "DM Sans",system-ui;display:grid;grid-template-columns:260px 1fr 340px;min-height:100vh;color-scheme:light}
+nav{background:var(--side);border-right:1px solid var(--line);padding:28px 20px;position:sticky;top:0;height:100vh;overflow:auto}
+aside{background:var(--card);border-left:1px solid var(--line);padding:24px 28px;position:sticky;top:0;height:100vh;overflow:auto}
+.logo{font-size:28px;font-weight:700;letter-spacing:-1px}.logo b{color:var(--hot);font-weight:500}
+.tile{display:inline-grid;place-items:center;background:var(--hot);color:#fff;border-radius:12px;width:38px;height:38px;font-size:20px;transform:rotate(-7deg)}
+.eye{font-size:11px;letter-spacing:2px;text-transform:uppercase;color:var(--mute);margin:24px 0 12px}
+button,input,select{font:inherit;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:12px;padding:11px 14px}button{cursor:pointer;text-align:left}
+nav button{display:block;width:100%;border:0;background:none;color:var(--mute);margin:4px 0}nav button.box{background:var(--card);border:1px solid var(--line);color:var(--ink);padding:15px}nav button.on{background:var(--soft);color:var(--hot);font-weight:700}
+.note{border:1px solid var(--line);border-radius:12px;padding:16px;margin-top:40px;color:var(--mute)}.note b{color:var(--leaf)}
+header,.sub{display:flex;justify-content:space-between;border-bottom:1px solid var(--line);padding:30px 40px;color:var(--mute)}.sub{padding:12px 40px}
+.wrap{max-width:780px;margin:auto;padding:56px 40px 0}
+h1{font-size:clamp(40px,4.8vw,68px);line-height:1.1;letter-spacing:-2px;margin:28px 0 24px}h1 span,.eye.hot{color:var(--hot)}
+.big{width:80px;height:80px;font-size:42px;border-radius:22px}.lead{font-size:17px;line-height:1.8;color:var(--mute)}
+.chips span{display:inline-block;background:var(--card);border:1px solid var(--line);border-radius:20px;padding:6px 14px;margin:0 8px 8px 0;font-size:12px;color:var(--mute)}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:22px 0}.grid button{padding:22px;display:grid;grid-template-columns:34px 1fr auto;gap:4px 8px;font-weight:700}.grid button small{grid-column:2;font-weight:400;color:var(--mute)}
+#dishes{grid-template-columns:repeat(3,1fr)}#dishes button{display:block;padding:0;overflow:hidden}#dishes button>*{display:block;margin:4px 14px}
+#dishes button .pic{margin:0 0 12px;height:136px;display:grid;place-items:center;font-size:76px;background:radial-gradient(circle,#ffd9a0,#c9621c 55%,#6e2d0e)}
+#log p{white-space:pre-wrap;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 16px;width:fit-content;max-width:85%}#log .me{margin-left:auto;background:var(--soft)}#log .trace{font:12px monospace;color:var(--mute);border:0;background:none;padding:0}
+.bar{position:sticky;bottom:0;background:var(--bg);padding:16px 0 24px}.composer{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:12px;display:flex;gap:8px;align-items:center}.composer input{flex:1;min-width:0;border:0;padding:16px 8px;font-size:16px}
+.go{background:var(--hot);color:#fff;border:0;text-align:center}
+#auth{display:grid;gap:8px;max-width:400px;margin:20px 0}
+#cart{text-align:center;margin:40px 0;min-height:260px}#cart .empty{font-size:23px;line-height:1.5}#cart .bag{width:124px;height:124px;border-radius:50%;background:var(--side);display:grid;place-items:center;font-size:48px;margin:40px auto}
+.row{display:flex;justify-content:space-between;gap:8px}.safe{border:1px solid var(--line);border-radius:10px;padding:12px;color:var(--mute);font-size:12px}aside .go{width:100%}
+.bar #log{max-height:34vh;overflow:auto}#cart button{padding:1px 10px}#cart p{text-align:left}#cart .go{padding:10px}
+#err{color:#b3261e}[hidden]{display:none!important}
+@media(max-width:1000px){body{display:block}nav,aside{position:static;height:auto}header,.sub,.wrap{padding-left:20px;padding-right:20px}.grid,#dishes{grid-template-columns:1fr}}
+.ic{width:1.3em;height:1.3em;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;vertical-align:-.3em}.tile.big .ic{width:44px;height:44px}
+#auth{position:fixed;inset:0;margin:auto;width:min(400px,92vw);height:fit-content;max-height:92vh;overflow:auto;z-index:9;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:24px;box-shadow:0 0 0 100vmax #0008}
+.paged .wrap>:not(#page):not(#err):not(#app),.paged #app>*{display:none!important}#page .card{border:1px solid var(--line);border-radius:14px;padding:14px;margin:10px 0;background:var(--card)}#page input,#page select{width:100%;margin:4px 0 10px}
+#log .cards{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0}</style>
+<nav><div class="logo"><span class="tile"><svg class="ic" viewBox="0 0 24 24"><path d="M6 3v7a3 3 0 006 0V3M9 3v18M18 3c-3 3-3 9 0 10v8"/></svg></span> twiggy <b>genie</b></div><div class="eye">Your food companion</div>
+<div id="menu" hidden><button class="box" onclick="location.reload()">New conversation (log in again)</button><button class="on" onclick="home()"><svg class="ic" viewBox="0 0 24 24"><path d="M4 5h16v11H9l-5 4z"/></svg> Genie</button><button onclick="browse()"><svg class="ic" viewBox="0 0 24 24"><path d="M6 3v7a3 3 0 006 0V3M9 3v18M18 3c-3 3-3 9 0 10v8"/></svg> Explore food</button><button onclick="orders()"><svg class="ic" viewBox="0 0 24 24"><path d="M12 7v5l3 2M3 12a9 9 0 109-9 9 9 0 00-8 5M4 3v5h5"/></svg> My orders</button>
+<div class="eye">Made for you</div><button onclick="prefs()"><svg class="ic" viewBox="0 0 24 24"><path d="M4 7h16M4 17h16M9 4v6M15 14v6"/></svg> Food preferences</button><button onclick="connect()"><svg class="ic" viewBox="0 0 24 24"><path d="M9 3v5M15 3v5M6 8h12v3a6 6 0 01-12 0zM12 17v4"/></svg> Connect your assistant ↗</button></div>
+<div class="note"><b><svg class="ic" viewBox="0 0 24 24"><path d="M12 3l8 3v6c0 5-8 9-8 9s-8-4-8-9V6z"/></svg> Your preferences. Always.</b><br>Diet and allergens checked. Every dish, every time.</div></nav>
+<main><header><span><svg class="ic" viewBox="0 0 24 24"><path d="M12 21s7-6 7-11a7 7 0 00-14 0c0 5 7 11 7 11zM12 8v4"/></svg> Delivering to <b id="where">Chennai</b></span><span>● A little magic. A lot of flavour.</span></header>
+<div class="sub"><span>● <b>Genie</b> &nbsp; Your personal food assistant</span><span><svg class="ic" viewBox="0 0 24 24"><path d="M13 3L5 14h6l-1 7 9-12h-6z"/></svg> Powered by MCP</span></div>
+<div class="wrap"><div id="err" role="alert"></div><span class="tile big"><svg class="ic" viewBox="0 0 24 24"><path d="M6 3v7a3 3 0 006 0V3M9 3v18M18 3c-3 3-3 9 0 10v8"/></svg></span> <span class="eye hot">A taste of something better</span>
+<h1>Good food.<br><span>Just ask Genie.</span></h1><p class="lead">Your cravings, your budget, your kind of food.<br>Tell me what's on your mind. I'll take it from here.</p>
+<div id="auth"><b>Sign up or log in to order</b><input id="email" type="email" placeholder="Email"><input id="password" type="password" placeholder="Password (8+ characters)"><input id="address" placeholder="Address"><input id="city" value="Chennai" aria-label="City"><select id="diet" aria-label="Diet"><option>veg</option><option>jain</option><option>eggetarian</option><option>nonveg</option></select><input id="allergens" placeholder="Allergens, comma separated"><input id="budget" type="number" value="500" aria-label="Budget in rupees"><button class="go" onclick="enter('signup')">Sign up</button><button onclick="enter('login')">Log in</button></div>
+<div id="page"></div><div id="app" hidden><div class="chips" id="chips"></div>
+<div class="grid intro"><button onclick="ask('Something spicy under ₹300')"><span><svg class="ic" viewBox="0 0 24 24"><path d="M12 3c1 5 6 6 6 11a6 6 0 01-12 0c0-3 2-4 2-6 2 1 3 2 3 4 2-2 2-6 1-9z"/></svg></span><span>Something spicy?</span><span>↗</span><small>Big flavour. Under ₹300.</small></button><button onclick="ask('Some comfort food')"><span><svg class="ic" viewBox="0 0 24 24"><path d="M3 11h18a9 9 0 01-18 0zM8 3v4M12 3v4M16 3v4"/></svg></span><span>A little comfort food</span><span>↗</span><small>A warm hug, on a plate.</small></button><button onclick="ask('Something that arrives fast')"><span><svg class="ic" viewBox="0 0 24 24"><path d="M12 7v5h4M12 3a9 9 0 100 18 9 9 0 000-18"/></svg></span><span>Hungry. Like, now.</span><span>↗</span><small>Good food, without the wait.</small></button><button onclick="ask('Surprise me, safely')"><span><svg class="ic" viewBox="0 0 24 24"><path d="M5 19C5 9 11 4 20 4c0 10-6 15-15 15zM5 19l8-8"/></svg></span><span>Surprise me, safely</span><span>↗</span><small>A new favourite, made for you.</small></button></div>
+<div class="intro"><div class="eye">A little inspiration</div><h2>Good things near you</h2><div class="grid" id="dishes"></div></div>
+<div class="bar"><div id="log" aria-live="polite"></div><div class="composer"><input id="msg" placeholder="Tell me what you're craving…" onkeydown="if(event.key=='Enter')send()"><button class="go" aria-label="Send" onclick="send()">↑</button></div></div></div></div></main>
+<aside><h3><svg class="ic" viewBox="0 0 24 24"><path d="M5 8h14l-1 13H6zM9 8a3 3 0 016 0"/></svg> Your cart</h3><div id="cart"></div><div class="safe"><svg class="ic" viewBox="0 0 24 24"><path d="M12 3l8 3v6c0 5-8 9-8 9s-8-4-8-9V6z"/></svg> Safe for you. Checked by Genie.</div><p class="row"><span>Subtotal</span><span id="subtotal">₹0</span></p><p class="row"><span>Delivery fee</span><span>—</span></p><p class="row"><b>Total</b><b id="total">₹0</b></p><button class="go" id="review" hidden onclick="review()"><svg class="ic" viewBox="0 0 24 24"><path d="M5 8h14l-1 13H6zM9 8a3 3 0 016 0"/></svg> Review order →</button><div id="confirm"></div><p><small>You'll always confirm before we order.</small></p></aside>
+<script>
+let token="";const $=id=>document.getElementById(id);
+function el(parent,tag,text,cls){const e=document.createElement(tag);e.textContent=text;e.className=cls||"";parent.append(e);return e}
+async function api(p,b){const r=await fetch(p,{method:b?"POST":"GET",headers:{Authorization:"Bearer "+token},body:b&&JSON.stringify(b)});const d=await r.json();$("err").textContent=d.error||"";if(!r.ok)throw d;return d}
+async function enter(kind){const b={};for(const k of ["email","password","address","city","diet","budget"])b[k]=$(k).value;b.allergens=$("allergens").value.split(",");
+token=(await api("/api/"+kind,b)).token;$("auth").hidden=true;$("app").hidden=$("menu").hidden=false;
+const u=await api("/api/me");$("where").textContent=u.city;for(const t of [u.city,u.diet,u.allergens.length?"No "+u.allergens.join(", "):"No allergens saved","Budget ₹"+u.budget])el($("chips"),"span",t);explore();cart()}
+async function explore(){const list=await api("/api/search");$("dishes").textContent="";for(const d of list.slice(0,6)){const c=el($("dishes"),"button","");c.onclick=()=>setQty(d.dish_id,(qty[d.dish_id]||0)+1);el(c,"div","🍛","pic");el(c,"b",d.dish);el(c,"small",d.restaurant);el(c,"div",`${d.eta_min} min · ₹${d.price} · ＋ Add`)}}
+let qty={},total=0;
+async function cart(){const c=await api("/api/cart");qty={};total=c.total;$("confirm").textContent="";$("review").hidden=!c.items.length;
+$("cart").innerHTML=c.items.length?"":'<div class="bag"><svg class="ic" viewBox="0 0 24 24"><path d="M5 8h14l-1 13H6zM9 8a3 3 0 016 0"/></svg></div><div class="empty">A little empty.<br>A lot of possibility.</div><small>Tap a dish or ask Genie.</small>';
+for(const i of c.items){qty[i.dish_id]=i.qty;const r=el($("cart"),"p","","row");el(r,"span",`${i.dish} ₹${i.qty*i.price}`);const s=el(r,"span","");el(s,"button","−").onclick=()=>setQty(i.dish_id,i.qty-1);el(s,"span",` ${i.qty} `);el(s,"button","+").onclick=()=>setQty(i.dish_id,i.qty+1)}
+if(c.over_budget)el($("cart"),"p","This is over your usual budget.","safe");$("total").textContent=$("subtotal").textContent="₹"+c.total}
+async function setQty(id,n){await api("/api/cart/set",{dish_id:id,quantity:n}).then(cart).catch(()=>$("err").scrollIntoView())}
+async function review(){const p=await api("/api/preview",{acknowledge_high_value:total>2000}).catch(()=>null);if(!p)return;const box=$("confirm");box.textContent="";$("review").hidden=true;
+el(box,"p",(p.total>2000?"Large order, above ₹2,000. ":"")+`Place this order for ₹${p.total}?`,"safe");const y=el(box,"button","Yes, place order","go");
+y.onclick=async()=>{y.disabled=true;const o=await api("/api/place",{confirmation_id:p.confirmation_id}).catch(()=>null);if(!o)return cart();const t=`Order placed: ${o.order_id}, ₹${o.total}, ${o.status}.`;past.push(t);line(t);cart()}}
+function line(t,c){document.body.classList.add("chatting");el($("log"),"p",t,c).scrollIntoView({block:"nearest"})}
+const past=[];function orders(){line(past.join("\n")||"No orders in this session yet.")}
+function prefs(){line("Saved profile: "+[...$("chips").children].map(c=>c.textContent).join(" · "))}
+function ask(t){$("msg").value=t;send()}
+async function send(){const m=$("msg").value.trim();if(!m)return;$("msg").value="";line(m,"me");const d=await api("/api/chat",{message:m}).catch(x=>line(x.error||"Something went wrong. Try again."));if(!d)return;if(d.trace.includes("place_order"))past.push(d.reply);d.trace.forEach(t=>line(t,"trace"));line(d.reply);cart()}
+function connect(){line(`MCP address: ${location.origin}/mcp\nHeader: Authorization: Bearer ${token}\nKeep this token private.`)}
+</script>
+<script>
+function home(){document.body.classList.remove("paged");$("page").textContent="";scrollTo(0,0)}
+function open_(title){document.body.classList.add("paged");const p=$("page");p.textContent="";el(p,"h2",title);scrollTo(0,0);return p}
+function card(box,d){const b=el(box,"button","","");el(b,"b",d.dish);el(b,"div",`${d.restaurant} · ${d.eta_min} min · ₹${d.price} · Add`);b.onclick=()=>setQty(d.dish_id,(qty[d.dish_id]||0)+1)}
+async function explore(){const list=await api("/api/search");$("dishes").textContent="";for(const d of list.slice(0,6))card($("dishes"),d)}
+async function browse(){const all=await api("/api/search"),p=open_("Explore food"),q=el(p,"input","");q.placeholder="Search dishes or restaurants";const box=el(p,"div","","cards");
+const draw=async()=>{const f=q.value?await api("/api/search?query="+encodeURIComponent(q.value)):all;box.textContent="";for(const d of f)card(el(box,"div","","card"),d);if(!f.length)el(box,"p","Nothing matches.")};q.oninput=draw;draw()}
+async function orders(){const list=await api("/api/orders",{}),p=open_("My orders");if(!list.length)el(p,"p","No orders yet.");for(const o of list.reverse()){const c=el(p,"div","","card");el(c,"b",`₹${o.total} · ${o.status.replaceAll("_"," ")}`);el(c,"div",o.order_id);if(["PLACED","ACCEPTED","PREPARING"].includes(o.status))el(c,"button","Cancel order").onclick=()=>api("/api/cancel",{order_id:o.order_id}).then(orders)}el(p,"button","Refresh status").onclick=orders}
+async function prefs(){const u=await api("/api/me"),p=open_("Food preferences");const field=(label,e)=>{el(p,"label",label);p.append(e);return e};
+const diet=field("Diet",document.createElement("select"));for(const v of ["veg","jain","eggetarian","nonveg"])el(diet,"option",v);diet.value=u.diet;
+const al=field("Allergies, comma separated",document.createElement("input"));al.value=u.allergens.join(", ");const bud=field("Budget (₹)",document.createElement("input"));bud.type="number";bud.value=u.budget;
+el(p,"p","Saving empties your cart.");el(p,"button","Save","go").onclick=async()=>{const n=await api("/api/profile",{diet:diet.value,allergens:al.value.split(","),budget:bud.value});$("chips").textContent="";for(const t of [n.city,n.diet,n.allergens.length?"No "+n.allergens.join(", "):"No allergens saved","Budget ₹"+n.budget])el($("chips"),"span",t);await explore();await cart();home()}}
+async function send(){const m=$("msg").value.trim();if(!m)return;home();$("msg").value="";line(m,"me");const d=await api("/api/chat",{message:m}).catch(x=>line(x.error||"Something went wrong. Try again."));if(!d)return;if(d.trace.includes("place_order"))past.push(d.reply);d.trace.forEach(t=>line(t,"trace"));line(d.reply);
+if(d.dishes&&d.dishes.length){const box=el($("log"),"div","","cards");for(const x of d.dishes)card(box,x);box.scrollIntoView({block:"nearest"})}cart()}
+</script>
