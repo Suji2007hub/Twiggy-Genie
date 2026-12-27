@@ -18,7 +18,7 @@ class Preview(Cart):
 class Order(TypedDict):
     order_id: str; status: str; total: int; eta_min: int; items: list[Item]
 
-HOST, PORT = os.environ.get("HOST", "127.0.0.1"), int(os.environ.get("PORT", 8000))
+HOST, PORT = os.environ.get("HOST", "0.0.0.0" if "PORT" in os.environ else "127.0.0.1"), int(os.environ.get("PORT", 8000))
 mcp = FastMCP("twiggy", host=HOST, port=PORT, stateless_http=True)
 
 def bearer(headers): return headers.get("authorization", "").removeprefix("Bearer ")
